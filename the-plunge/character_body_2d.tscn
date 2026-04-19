@@ -42,14 +42,16 @@ animations = [{
 radius = 4.0
 height = 14.0
 
-[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1406490113]
+[node name="Sprite2D" type="CharacterBody2D" unique_id=1406490113]
+position = Vector2(1, 0)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1755225624]
 position = Vector2(0, -16)
 sprite_frames = SubResource("SpriteFrames_lhvu3")
 animation = &"Idle"
 autoplay = "Idle"
-frame_progress = 0.5298837
+frame = 2
+frame_progress = 0.77478313
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=253045120]
 position = Vector2(0, -7)
