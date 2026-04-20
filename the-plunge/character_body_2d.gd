@@ -1,38 +1,44 @@
 extends CharacterBody2D
 
-# Movement
-@export var speed: float = 200.0
-@export var gravity: float = 800.0
-@export var jump_force: float = 400.0
-@export var flip_cooldown: float = 0.2
 
-var gravity_direction: int = 1
-var can_flip: bool = true
+const SPEED = 100.0
+const JUMP_VELOCITY = -300.0
 
-func _physics_process(delta):
-	# Horizontal movement
-	velocity.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
-	velocity.x *= speed
+@onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
-	# Gravity
+func _physics_process(delta: float) -> void:
+	# Add the gravity.
 	if not is_on_floor():
-		velocity.y += gravity * gravity_direction * delta
+		velocity += get_gravity() * delta
 
-	# Flip gravity
-	if Input.is_action_just_pressed("flip_gravity") and can_flip:
-		print("FLIP TRIGGERED")
-		flip_gravity()
+	# Handle jump.
+	if Input.is_action_just_pressed("Jump") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
 
+	# Get the imput direction: -1, 0, 1
+	var direction := Input.get_axis("Move_Left", "Move_Right")
+	
+	# Flip the Sprite
+	if direction > 0:
+		animated_sprite.flip_h = false
+	elif direction < 0:
+		animated_sprite.flip_h = true
+	
+	#Play animations
+if is_on_floor():
+	if direction == 0:
+		animated_sprite.play("Idle")	
+else:
+	animated_sprite.play("Walk")
+	else:
+		animated_sprite.play("Jump")
+	
+	
+	
+	# Apply movement
+	if direction:
+		velocity.x = direction * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
-
-func flip_gravity() -> void:
-	gravity_direction *= -1
-	velocity.y = -jump_force * gravity_direction
-	can_flip = false
-	$Sprite2D.modulate = Color(0, 1, 1)
-
-	await get_tree().create_timer(flip_cooldown).timeout
-
-	can_flip = true
-	$Sprite2D.modulate = Color(1, 1, 1)
