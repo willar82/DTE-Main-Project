@@ -4,18 +4,25 @@ extends CharacterBody2D
 const SPEED = 100.0
 const JUMP_VELOCITY = -300.0
 @onready var is_flipped := false
+var gravity_direction = 1
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
 	if not is_on_floor():
-		velocity += get_gravity() * delta
+		velocity += get_gravity() *gravity_direction* delta
 
 	# Handle jump.
 	if Input.is_action_just_pressed("Jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 		flip_sprite()
+		
+		
+		
+		
+		
+		
 		#is_flipped = !is_flipped
 	# Get the imput direction: -1, 0, 1
 	var direction := Input.get_axis("Move_Left", "Move_Right")
@@ -54,8 +61,11 @@ func flip_sprite():
 
 	if is_flipped:
 		animated_sprite.rotation_degrees = 180
+		
 	else:
 		animated_sprite.rotation_degrees = 0
+	
+		
 	
 	# Apply movement
 

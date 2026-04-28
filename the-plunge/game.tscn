@@ -8,8 +8,8 @@
 
 [node name="Player" parent="." unique_id=1406490113 instance=ExtResource("1_80nbo")]
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1221310296]
-position = Vector2(0, -7)
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=1221310296]
+position = Vector2(-1, -7)
 zoom = Vector2(4, 4)
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=34490211]
