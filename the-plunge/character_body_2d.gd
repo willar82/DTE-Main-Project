@@ -3,7 +3,7 @@ extends CharacterBody2D
 
 const SPEED = 100.0
 const JUMP_VELOCITY = -300.0
-
+@onready var is_flipped := false
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -15,10 +15,16 @@ func _physics_process(delta: float) -> void:
 	# Handle jump.
 	if Input.is_action_just_pressed("Jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
-
+		flip_sprite()
+		#is_flipped = !is_flipped
 	# Get the imput direction: -1, 0, 1
 	var direction := Input.get_axis("Move_Left", "Move_Right")
 	
+	if direction:
+		velocity.x = direction * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+		
 	# Flip the Sprite
 	if direction > 0:
 		animated_sprite.flip_h = false
@@ -33,29 +39,36 @@ func _physics_process(delta: float) -> void:
 			animated_sprite.play("Walk")
 	else:
 		animated_sprite.play("Jump")
+	move_and_slide()
 	
-	extends Node2D
 
-@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
-var is_flipped := false
 
-	func _input(event):
-if event.is_action_pressed("ui_accept"): # Space by default
-		flip_sprite()
+
+
+
+
 
 func flip_sprite():
-is_flipped = !is_flipped
+	is_flipped = !is_flipped
 
-if is_flipped:
-sprite.rotation_degrees = 180
-else:
-sprite.rotation_degrees = 0
+	if is_flipped:
+		animated_sprite.rotation_degrees = 180
+	else:
+		animated_sprite.rotation_degrees = 0
 	
 	# Apply movement
-	if direction:
-		velocity.x = direction * SPEED
-	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED)
 
-	move_and_slide()
+	
+
+	
+
+
+
+func _unhandled_input(event):
+	if event.is_action_pressed("Flip"):
+		# Flip the sprite horizontally
+		animated_sprite.flip_h = !animated_sprite.flip_h
+		
+		# (Optional) Reverse velocity if you want instant direction change
+		velocity.x = -velocity.x
