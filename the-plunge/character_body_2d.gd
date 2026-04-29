@@ -13,13 +13,13 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * gravity_direction * delta
 
-	# Handle jump.
+	# Handle jump (flip gravity)
 	if Input.is_action_just_pressed("Jump") and is_on_floor():
 		gravity_direction *= -1
 		velocity.y = -JUMP_FORCE * gravity_direction
 		flip_sprite()
 
-	# Get the input direction: -1, 0, 1
+	# Get input direction
 	var direction := Input.get_axis("Move_Left", "Move_Right")
 	
 	if direction:
@@ -27,28 +27,33 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 		
-	# Flip the Sprite
-	if direction > 0:
-		animated_sprite.flip_h = false
-	elif direction < 0:
-		animated_sprite.flip_h = true
-	
-	# Play animations
+	# Horizontal flip 
+	if direction>0:
+		animated_sprite.flip_h =false
+	elif direction<0:
+		animated_sprite.flip_h =true
+		
+
+	var new_anim = ""
+
 	if is_on_floor():
 		if direction == 0:
-			animated_sprite.play("Idle")
+			new_anim = "Idle"
 		else:
-			animated_sprite.play("Walk")
+			new_anim = "Walk"
 	else:
-		animated_sprite.play("Jump")
+		new_anim = "Jump"
+
+	# Only change animation if needed
+	if animated_sprite.animation != new_anim:
+		animated_sprite.play(new_anim)
+
+	# Reverse animation when upside down
+	animated_sprite.speed_scale = -1.0 if is_flipped else 1.0
 
 	up_direction = Vector2.UP * gravity_direction
 	move_and_slide()
 
 func flip_sprite():
 	is_flipped = !is_flipped
-
-	if is_flipped:
-		animated_sprite.rotation_degrees = 180
-	else:
-		animated_sprite.rotation_degrees = 0
+	animated_sprite.flip_v = is_flipped

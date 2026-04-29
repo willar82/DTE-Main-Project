@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://yl684p2eiprb" path="res://character_body_2d.tscn" id="1_80nbo"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_80nbo"]
-distance = 2.0438156
 
 [node name="Game" type="Node" unique_id=1753182645]
 
@@ -20,6 +19,6 @@ position = Vector2(1, 12)
 shape = SubResource("WorldBoundaryShape2D_80nbo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=391925377]
-position = Vector2(-1, -71)
+position = Vector2(-1, -76)
 rotation = -3.134284
 shape = SubResource("WorldBoundaryShape2D_80nbo")
