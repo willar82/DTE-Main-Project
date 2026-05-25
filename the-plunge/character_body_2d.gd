@@ -1,62 +1,57 @@
 extends CharacterBody2D
 
-const SPEED = 100.0
+const SPEED = 150.0
 const GRAVITY = 980.0
 const JUMP_FORCE = 350.0
 const FRICTION = 1200.0
-const ROTATE_SPEED = 12.0
 
 var gravity_direction := 1
-var visual_target_rotation := 0.0
-var facing_right := true
 
-@onready var visuals = $Visuals
-@onready var animated_sprite = $Visuals/AnimatedSprite2D
-@onready var camera = $Camera2D
+@onready var animated_sprite = $AnimatedSprite2D
 
 
 func _ready():
 	animated_sprite.play("Idle")
-	camera.ignore_rotation = true
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 6.0
 
 
 func _physics_process(delta):
-	# Rotate only the visuals (not the physics body)
-	visuals.rotation = lerp_angle(
-		visuals.rotation,
-		visual_target_rotation,
-		ROTATE_SPEED * delta
-	)
-
+	# Tell Godot which way is "up"
 	up_direction = Vector2(0, -gravity_direction)
 
+	# Gravity
 	if not is_on_floor():
 		velocity.y += GRAVITY * gravity_direction * delta
 
+	# Movement
 	var direction = Input.get_axis("Move_Left", "Move_Right")
 
 	if direction != 0:
 		velocity.x = direction * SPEED
-		facing_right = direction > 0
 	else:
 		velocity.x = move_toward(velocity.x, 0, FRICTION * delta)
 
+	# Gravity flip jump
 	if Input.is_action_just_pressed("Jump") and is_on_floor():
 		gravity_direction *= -1
 		velocity.y = -JUMP_FORCE * gravity_direction
-		visual_target_rotation += PI
+		animated_sprite.flip_v = gravity_direction == -1
 
+	# Move AFTER velocity changes
 	move_and_slide()
 
-	animated_sprite.flip_h = !facing_right
+	# Face left/right
+	if direction < 0:
+		animated_sprite.flip_h = true
+	elif direction > 0:
+		animated_sprite.flip_h = false
 
-	var target_anim = "Idle"
+	# Animation
 	if not is_on_floor():
-		target_anim = "Jump"
-	elif direction != 0:
-		target_anim = "Walk"
-
-	if animated_sprite.animation != target_anim:
-		animated_sprite.play(target_anim)
+		if animated_sprite.animation != "Jump":
+			animated_sprite.play("Jump")
+	elif direction == 0:
+		if animated_sprite.animation != "Idle":
+			animated_sprite.play("Idle")
+	else:
+		if animated_sprite.animation != "Walk":
+			animated_sprite.play("Walk")
